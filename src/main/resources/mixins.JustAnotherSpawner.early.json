@@ -1,0 +1,14 @@
+{
+  "required": true,
+  "minVersion": "0.8.7-GTNH",
+  "mixinextras": {
+    "minVersion": "0.5.0"
+  },
+  "package": "jas.mixins.early",
+  "refmap": "mixins.JustAnotherSpawner.refmap.json",
+  "target": "@env(DEFAULT)",
+  "compatibilityLevel": "JAVA_8",
+  "mixins": [],
+  "client": [],
+  "server": []
+}

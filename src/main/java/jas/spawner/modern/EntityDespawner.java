@@ -6,6 +6,9 @@ import jas.spawner.modern.spawner.creature.handler.LivingHandler;
 import jas.spawner.modern.spawner.creature.handler.LivingHandlerRegistry;
 
 import java.util.List;
+import java.util.Map;
+import java.util.WeakHashMap;
+import jas.common.JustAnotherSpawner;
 
 import net.minecraft.entity.EntityLiving;
 import net.minecraft.entity.EntityLivingBase;
@@ -41,10 +44,15 @@ public class EntityDespawner {
 		countInfo = CustomSpawner.spawnCounter.countEntities(world);
 	}
 
+	/** When each mob's despawn rules last ran, in world ticks. */
+	private final Map<EntityLivingBase, Long> lastChecked = new WeakHashMap<EntityLivingBase, Long>();
+
 	@SubscribeEvent
 	public void despawner(LivingUpdateEvent event) {
-		if (event.entityLiving instanceof EntityLiving && event.entityLiving.ticksExisted % 60 == 0
-				&& !event.entityLiving.worldObj.isRemote) {
+		if (!JustAnotherSpawner.globalSettings().naturalDespawning) {
+			return;
+		}
+		if (event.entityLiving instanceof EntityLiving && !event.entityLiving.worldObj.isRemote && dueForCheck(event.entityLiving)) {
 			LivingHandlerRegistry livingHandlerRegistry = MVELProfile.worldSettings().livingHandlerRegistry();
 			if (countInfo == null) {
 				updateCountInfo(event.entityLiving.worldObj);
@@ -59,6 +67,20 @@ public class EntityDespawner {
 				}
 			}
 		}
+	}
+
+	/**
+	 * Every 60 world ticks, counted from when the mob was first seen. A mob that skips updates, as Behavioral's sleeping
+	 * mobs do, would rarely land its update on a tick its own age divides by 60.
+	 */
+	private boolean dueForCheck(EntityLivingBase entity) {
+		long now = entity.worldObj.getTotalWorldTime();
+		Long last = lastChecked.get(entity);
+		if (last != null && now - last < 60) {
+			return false;
+		}
+		lastChecked.put(entity, now);
+		return last != null;
 	}
 
 	@SubscribeEvent

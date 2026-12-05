@@ -1,5 +1,6 @@
 package jas.spawner.modern.spawner;
 
+import jas.common.BehavioralAwake;
 import jas.common.JustAnotherSpawner;
 import jas.spawner.modern.MVELProfile;
 import jas.spawner.modern.ForgeEvents.AddEligibleChunkForSpawning;
@@ -79,7 +80,8 @@ public interface Counter {
 			for (Object object : new ArrayList(world.loadedEntityList)) {
 				Entity entity = (Entity) object;
 				EntityPlayer player = world.getClosestPlayerToEntity(entity, countChunkDistance * 16);
-				if (isPlayerClose(world, entity, countChunkDistance * 16)) {
+				if (isPlayerClose(world, entity, countChunkDistance * 16)
+						&& (!JustAnotherSpawner.globalSettings().countOnlyAwakeMobs || BehavioralAwake.isAwake(entity))) {
 					ChunkCoordIntPair chunkPos = new ChunkCoordIntPair(MathHelper.floor_double(entity.posX / 16.0D),
 							MathHelper.floor_double(entity.posZ / 16.0D));
 					@SuppressWarnings("unchecked")

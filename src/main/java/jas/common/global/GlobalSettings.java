@@ -34,6 +34,13 @@ public class GlobalSettings {
     @SerializedName("Generate Zero-Weight Spawn Entries")
     public boolean shouldGenerateZeroSpawnEntries;
     
+    @SerializedName("___DESPAWNING___")
+    public final String DESPAWNING_COMMENT = "Natural despawning removes mobs far from players or idle; with it off, mobs stay until killed. Count only awake mobs needs Behavioral: spawn caps then count only mobs near players, not the sleeping ones farther off.";
+    @SerializedName("Natural Despawning")
+    public boolean naturalDespawning;
+    @SerializedName("Count only awake mobs (needs Behavioral)")
+    public boolean countOnlyAwakeMobs;
+
     @SerializedName("___IMC SETTINGS___")
     public final String IMC_COMMENT = "These options are for enabling inter-mod communications. You only need to enable these if another mod instructs you to do so.";
     @SerializedName("Enable 'AddEligibleChunkForSpawning' Event")
@@ -56,6 +63,8 @@ public class GlobalSettings {
         enableEventAddEligibleChunkForSpawning = false;
         enableEventStartSpawnCreaturesInChunks = false;
         enableIsJasSpawnedEntityDataTag = false;
+        naturalDespawning = true;
+        countOnlyAwakeMobs = false;
 //        spawningProfile = profileMVEL;
     }
 }
