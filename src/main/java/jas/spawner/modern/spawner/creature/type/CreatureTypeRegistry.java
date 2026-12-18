@@ -32,6 +32,8 @@ public class CreatureTypeRegistry {
 	public static final String WATERCREATURE = "WATERCREATURE";
 	public static final String UNDERGROUND = "UNDERGROUND";
 	public static final String OPENSKY = "OPENSKY";
+	/** Lava dwellers (Mob Rewind's bone serpents, laviathans, stradpoles): vanilla has no type for them */
+	public static final String LAVACREATURE = "LAVACREATURE";
 	public static final ImmutableSet<String> defaultTypes;
 	static {
 		Builder<String> builder = ImmutableSet.<String> builder();
@@ -102,6 +104,12 @@ public class CreatureTypeRegistry {
 			readTypes.put(creature.typeID, creature);
 			readTypes.put(underground.typeID, underground);
 			readTypes.put(watercreature.typeID, watercreature);
+		}
+		// Added to older configs too: they were written before the type existed
+		if (!readTypes.containsKey(LAVACREATURE)) {
+			CreatureTypeBuilder lava = new CreatureTypeBuilder(LAVACREATURE, 1, 10).insideMedium(Material.lava)
+					.withSpawnExpression("!liquid({0,0,0},{0,0,0})||!liquid({0,0,0},{0,-1,0})||normal({0,0,0},{0,1,0})");
+			readTypes.put(lava.typeID, lava);
 		}
 		ImmutableMap.Builder<String, CreatureType> builder = ImmutableMap.<String, CreatureType> builder();
 		for (CreatureTypeBuilder creatureBuilder : readTypes.values()) {

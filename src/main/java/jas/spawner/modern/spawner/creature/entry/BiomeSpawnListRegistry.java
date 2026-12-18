@@ -230,6 +230,7 @@ public final class BiomeSpawnListRegistry {
                 new Object[] { new BiomeSpawnsSaveObjectSerializer(
                         worldProperties.getFolderConfiguration().sortCreatureByBiome) });
         HashSet<String> saveFilesProcessed = new HashSet<String>();
+        roster = Roster.load(new File(JustAnotherSpawner.getModConfigDirectory(), DefaultProps.MODDIR));
 
         File entriesDir = BiomeSpawnListRegistry.getFile(configDirectory,
                 worldProperties.getFolderConfiguration().saveName, "");
@@ -258,7 +259,7 @@ public final class BiomeSpawnListRegistry {
 					}
 					if (spawnListEntry != null) {
                         saveFilesProcessed.add(getSaveFileName(spawnListEntry.livingGroupID));
-                        addSpawn(spawnListEntry, validEntriesBuilder, invalidEntriesBuilder);
+                        addSpawn(roster.apply(spawnListEntry), validEntriesBuilder, invalidEntriesBuilder);
                     }
                 }
             }
@@ -282,7 +283,7 @@ public final class BiomeSpawnListRegistry {
 						SpawnListEntry spawnListEntry = findVanillaSpawnListEntry(newGroup, handler, importedSpawnList);
 						if (JustAnotherSpawner.globalSettings().shouldGenerateZeroSpawnEntries
 								|| spawnListEntry.itemWeight > 0) {
-							addSpawn(spawnListEntry, validEntriesBuilder, invalidEntriesBuilder);
+							addSpawn(roster.apply(spawnListEntry), validEntriesBuilder, invalidEntriesBuilder);
 						} else {
 							JASLog.log().debug(Level.INFO, "Not creating defualt entry due to Zero-Weight %s",
 									spawnListEntry);
@@ -294,7 +295,7 @@ public final class BiomeSpawnListRegistry {
 					SpawnListEntry spawnListEntry = findVanillaSpawnListEntry(group, handler, importedSpawnList);
 					if (JustAnotherSpawner.globalSettings().shouldGenerateZeroSpawnEntries
 							|| spawnListEntry.itemWeight > 0) {
-						addSpawn(spawnListEntry, validEntriesBuilder, invalidEntriesBuilder);
+						addSpawn(roster.apply(spawnListEntry), validEntriesBuilder, invalidEntriesBuilder);
 					} else {
 						JASLog.log().debug(Level.INFO, "Not creating defualt entry due to Zero-Weight %s",
 								spawnListEntry);
@@ -303,6 +304,7 @@ public final class BiomeSpawnListRegistry {
 			}
 		}
 
+        addRosterOnlyEntries(validEntriesBuilder, invalidEntriesBuilder);
         this.validSpawnListEntries = ImmutableTable.<String, String, Set<SpawnListEntry>> builder()
                 .putAll(validEntriesBuilder).build();
         this.invalidSpawnListEntries = ImmutableTable.<String, String, Set<SpawnListEntry>> builder()
@@ -400,6 +402,39 @@ public final class BiomeSpawnListRegistry {
 			filePath = filePath.concat(fileName).concat(".cfg");
 		}
 		return new File(configDirectory, filePath);
+	}
+
+	/** The pack's roster (config/JustAnotherSpawner/Roster.json), applied to every entry as it loads */
+	private Roster roster = Roster.empty();
+
+	/** Roster entries for an entity and biome group that have no entry yet (none generated or saved) */
+	private void addRosterOnlyEntries(Table<String, String, Set<SpawnListEntry>> valid,
+			Table<String, String, Set<SpawnListEntry>> invalid) {
+		for (Map.Entry<String, Map<String, Roster.Spec>> group : roster.groups().entrySet()) {
+			if (biomeGroupRegistry.getBiomeGroup(group.getKey()) == null) {
+				JASLog.log().warning("Roster: biome group %s does not exist", group.getKey());
+				continue;
+			}
+			for (Map.Entry<String, Roster.Spec> e : group.getValue().entrySet()) {
+				LivingHandler handler = livingHandlerRegistry.getLivingHandler(e.getKey());
+				if (handler == null) {
+					JASLog.log().warning("Roster: no living handler %s (in %s)", e.getKey(), group.getKey());
+					continue;
+				}
+				boolean present = false;
+				for (Table<String, String, Set<SpawnListEntry>> table : java.util.Arrays.asList(valid, invalid)) {
+					for (Set<SpawnListEntry> set : table.row(group.getKey()).values()) {
+						for (SpawnListEntry existing : set) {
+							if (existing.livingGroupID.equals(e.getKey())) present = true;
+						}
+					}
+				}
+				if (!present) {
+					addSpawn(Roster.apply(new SpawnListEntryBuilder(e.getKey(), group.getKey()), e.getValue()).build(),
+							valid, invalid);
+				}
+			}
+		}
 	}
 
 	public void addSpawnListEntry(SpawnListEntryBuilder builder) {

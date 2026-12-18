@@ -83,6 +83,32 @@ public class WorldAccessor implements TagsWorld {
 		return world.canBlockSeeTheSky(coordX, coordY, coordZ);
 	}
 
+	/** A solid ceiling further than this above the block isn't a cave's */
+	private static final int MAX_CEILING = 64;
+	/** An air gap this tall inside the layer above ends it: the cave's roof has a surface */
+	private static final int MAX_GAP = 24;
+
+	public int depthAt(int coordX, int coordY, int coordZ) {
+		int ceiling = -1, top = -1, gap = 0;
+		for (int y = coordY + 1; y < world.getHeight(); y++) {
+			Block block = world.getBlock(coordX, y, coordZ);
+			if (block.getMaterial().isOpaque() && block.isNormalCube()) {
+				if (ceiling < 0) {
+					ceiling = y;
+				}
+				top = y;
+				gap = 0;
+			} else if (ceiling < 0) {
+				if (y - coordY > MAX_CEILING) {
+					return 0;
+				}
+			} else if (++gap >= MAX_GAP || world.canBlockSeeTheSky(coordX, y, coordZ)) {
+				break;
+			}
+		}
+		return ceiling < 0 ? 0 : top - coordY;
+	}
+
 	public int originDis(int coordX, int coordY, int coordZ) {
 		return (int) Math.sqrt(originPos().getDistanceSquared(coordX, coordY, coordZ));
 	}

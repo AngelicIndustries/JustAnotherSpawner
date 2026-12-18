@@ -51,6 +51,8 @@ public class CreatureTypeBuilder {
 		this.chunkSpawnChance = creatureType.chunkSpawnChance;
 		if (creatureType.spawnMedium == Material.water) {
 			this.spawnMedium = "water";
+		} else if (creatureType.spawnMedium == Material.lava) {
+			this.spawnMedium = "lava";
 		} else {
 			this.spawnMedium = "air";
 		}
@@ -74,6 +76,8 @@ public class CreatureTypeBuilder {
 	public Material getSpawnMedium() {
 		if (spawnMedium.equalsIgnoreCase("water")) {
 			return Material.water;
+		} else if (spawnMedium.equalsIgnoreCase("lava")) {
+			return Material.lava;
 		} else {
 			return Material.air;
 		}
@@ -86,6 +90,8 @@ public class CreatureTypeBuilder {
 	public CreatureTypeBuilder setRawMedium(String spawnMedium) {
 		if (spawnMedium.equalsIgnoreCase("water")) {
 			this.spawnMedium = "water";
+		} else if (spawnMedium.equalsIgnoreCase("lava")) {
+			this.spawnMedium = "lava";
 		} else {
 			this.spawnMedium = "air";
 		}
@@ -95,6 +101,8 @@ public class CreatureTypeBuilder {
 	public CreatureTypeBuilder insideMedium(Material spawnMedium) {
 		if (spawnMedium == Material.water) {
 			this.spawnMedium = "water";
+		} else if (spawnMedium == Material.lava) {
+			this.spawnMedium = "lava";
 		} else {
 			this.spawnMedium = "air";
 		}

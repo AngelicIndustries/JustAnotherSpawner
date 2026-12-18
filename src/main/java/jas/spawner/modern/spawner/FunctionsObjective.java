@@ -41,6 +41,10 @@ public class FunctionsObjective implements TagsObjective {
 		return parent.wrld().skyVisibleAt(parent.posX(), parent.posY(), parent.posZ());
 	}
 	
+	public int depth() {
+		return parent.wrld().depthAt(parent.posX(), parent.posY(), parent.posZ());
+	}
+
 	public boolean ground() {
 		int blockHeight = parent.obj().highestResistentBlock();
 		return blockHeight < 0 || blockHeight <= parent.posY();

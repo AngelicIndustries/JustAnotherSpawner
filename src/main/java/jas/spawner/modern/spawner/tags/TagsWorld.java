@@ -41,6 +41,13 @@ public interface TagsWorld {
 
 	public boolean skyVisibleAt(int coordX, int coordY, int coordZ);
 
+	/**
+	 * How deep underground the block is: from it to the top of the solid layer above, 0 when no solid ceiling is
+	 * within 64 blocks (open air, under leaves, under a sky island). Air pockets under 24
+	 * blocks tall count as part of the layer; air that sees the sky ends it.
+	 */
+	public int depthAt(int coordX, int coordY, int coordZ);
+
 	public int originDis(int coordX, int coordY, int coordZ);
 
 	public int dimension();

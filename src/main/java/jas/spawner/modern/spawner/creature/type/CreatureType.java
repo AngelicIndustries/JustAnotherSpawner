@@ -163,7 +163,7 @@ public class CreatureType {
 			return !MVELHelper.executeExpression(compSpawnExpression.get(), tags,
 					"Error processing spawnExpression compiled expression for " + typeID + ": " + spawnExpression);
 		} else {
-			if (spawnMedium == Material.water) {
+			if (spawnMedium == Material.water || spawnMedium == Material.lava) {
 				return world.getBlock(xCoord, yCoord, zCoord).getMaterial().isLiquid()
 						&& world.getBlock(xCoord, yCoord - 1, zCoord).getMaterial().isLiquid()
 						&& !world.getBlock(xCoord, yCoord + 1, zCoord).isNormalCube();

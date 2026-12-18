@@ -1,11 +1,14 @@
 package jas.spawner.modern.spawner.creature.handler;
 
 import jas.common.JASLog;
+import jas.common.JustAnotherSpawner;
+import jas.spawner.modern.DefaultProps;
 import jas.common.global.ImportedSpawnList;
 import jas.common.helper.FileUtilities;
 import jas.common.helper.GsonHelper;
 import jas.common.helper.MVELHelper;
 import jas.spawner.modern.spawner.Tags;
+import jas.spawner.modern.spawner.creature.entry.Roster;
 import jas.spawner.modern.spawner.creature.type.CreatureType;
 import jas.spawner.modern.spawner.creature.type.CreatureTypeRegistry;
 import jas.spawner.modern.world.WorldProperties;
@@ -17,6 +20,7 @@ import java.util.Collection;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Map.Entry;
 import java.util.Random;
 import java.util.Set;
@@ -146,7 +150,17 @@ public class LivingHandlerRegistry {
 		}
 		ImmutableMap.Builder<String, LivingHandler> handlerBuilder = ImmutableMap.<String, LivingHandler> builder();
 		ImmutableSetMultimap.Builder<String, String> jasNameBuilder = ImmutableSetMultimap.<String, String>builder();
+		Map<String, String> rosterTypes = Roster.load(new File(JustAnotherSpawner.getModConfigDirectory(), DefaultProps.MODDIR)).types();
 		for (LivingHandler handler : livingHandlers) {
+			String type = rosterTypes.get(handler.livingID);
+			if (type != null && !type.equals(handler.creatureTypeID)) {
+				if (creatureTypeRegistry.getCreatureType(type) == null) {
+					JASLog.log().warning("Roster: creature type %s for %s does not exist", type, handler.livingID);
+				} else {
+					handler = new LivingHandlerBuilder(handler).setCreatureTypeId(type).build(creatureTypeRegistry,
+							livingGroupRegistry);
+				}
+			}
 			handlerBuilder.put(handler.livingID, handler);
 			for (String jasName : handler.namedJASSpawnables) {
 				jasNameBuilder.put(jasName, handler.livingID);

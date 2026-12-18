@@ -49,7 +49,9 @@ final class BiomicBiomes {
 
 	/**
 	 * Every sky island identity whose key isn't its biome's own: composite keys (a path under the namespace), which
-	 * Biomic stores so an island can share a biome with the ground without a biome ID of its own.
+	 * Biomic stores so an island can share a biome with the ground without a biome ID of its own. Also every cave region
+	 * Biomic hosts without a biome of its own (Alex's Caves' Abyssal Chasm under the ocean), which would otherwise take
+	 * the spawns of the biome above it.
 	 */
 	static Map<String, BiomeLookup.Island> islands() {
 		if (islands != null) {
@@ -58,7 +60,8 @@ final class BiomicBiomes {
 		Map<String, BiomeLookup.Island> found = new LinkedHashMap<String, BiomeLookup.Island>();
 		for (BiomeCatalogue.Entry entry : BiomeCatalogue.entries()) {
 			String key = entry.key();
-			if (entry.kind() == BiomeCatalogue.Kind.FLOATING && key.indexOf('/', key.indexOf(':') + 1) >= 0) {
+			if (entry.kind() == BiomeCatalogue.Kind.FLOATING && key.indexOf('/', key.indexOf(':') + 1) >= 0
+					|| entry.kind() == BiomeCatalogue.Kind.CAVE && entry.biome() == null) {
 				found.put(key, BiomeLookup.island(key, entry.biome(), entry.tags()));
 			}
 		}

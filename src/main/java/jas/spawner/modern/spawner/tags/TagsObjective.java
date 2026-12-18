@@ -8,6 +8,9 @@ public interface TagsObjective {
 	public int torchlight();
 
 	public boolean sky();
+
+	/** Blocks of solid ground above the position: 0 in the open, see {@link TagsWorld#depthAt} */
+	public int depth();
 	
 	public boolean ground();
 	
