@@ -14,6 +14,7 @@ import jas.spawner.modern.spawner.SpawnerTicker;
 import jas.spawner.modern.spawner.biome.structure.StructureInterpreterNether;
 import jas.spawner.modern.spawner.biome.structure.StructureInterpreterOverworldStructures;
 import jas.spawner.modern.spawner.biome.structure.StructureInterpreterSwamp;
+import jas.spawner.modern.spawner.biome.structure.StructureInterpreterTwilight;
 import jas.spawner.modern.world.WorldSettings;
 
 import java.io.File;
@@ -100,5 +101,7 @@ public class MVELProfile implements Profile {
 		StructureInterpreter nether = new StructureInterpreterNether();
 		MinecraftForge.EVENT_BUS.register(nether);
 		event.loader.registerObject(nether);
+
+		event.loader.registerObject(new StructureInterpreterTwilight());
 	}
 }
