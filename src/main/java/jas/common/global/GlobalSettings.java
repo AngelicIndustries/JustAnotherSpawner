@@ -35,7 +35,7 @@ public class GlobalSettings {
     public boolean shouldGenerateZeroSpawnEntries;
     
     @SerializedName("___DESPAWNING___")
-    public final String DESPAWNING_COMMENT = "Natural despawning removes mobs far from players or idle; with it off, mobs stay until killed. Count only awake mobs needs Behavioral: spawn caps then count only mobs near players, not the sleeping ones farther off.";
+    public final String DESPAWNING_COMMENT = "Natural despawning removes distant or idle mobs. Count only awake mobs excludes dormant mobs from spawn caps. With Behavioral levels of detail enabled, regular spawns must be within both the wake range and the counting distance. Chunk generation is unaffected.";
     @SerializedName("Natural Despawning")
     public boolean naturalDespawning;
     @SerializedName("Count only awake mobs (needs Behavioral)")

@@ -1,5 +1,6 @@
 package jas.spawner.modern.spawner;
 
+import jas.common.BehavioralAwake;
 import jas.common.JASLog;
 import jas.common.JustAnotherSpawner;
 import jas.common.global.BiomeBlacklist;
@@ -22,6 +23,7 @@ import java.util.Random;
 import net.minecraft.entity.EntityList;
 import net.minecraft.entity.EntityLiving;
 import net.minecraft.entity.IEntityLivingData;
+import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.util.ChunkCoordinates;
 import net.minecraft.world.ChunkCoordIntPair;
 import net.minecraft.world.ChunkPosition;
@@ -54,6 +56,9 @@ public class CustomSpawner {
 			return;
 		}
 		
+		final int awakeRange = JustAnotherSpawner.globalSettings().countOnlyAwakeMobs
+				? BehavioralAwake.awakeRange() : -1;
+		final double countRange = JustAnotherSpawner.globalSettings().chunkCountDistance * 16.0D;
 		ChunkCoordinates serverOriginPoint = worldServer.getSpawnPoint();
 		List<ChunkCoordIntPair> eligibleChunksForSpawning = new ArrayList<ChunkCoordIntPair>(
 				countInfo.eligibleChunkLocations());
@@ -103,7 +108,15 @@ public class CustomSpawner {
 							spawningPoint.chunkPosY, spawningPoint.chunkPosZ)) {
 						continue;
 					}
-					
+
+					// Test the final pack member position, including the same rounding as setLocationAndAngles.
+					float spawnX = spawningPoint.chunkPosX + 0.5F;
+					float spawnY = spawningPoint.chunkPosY;
+					float spawnZ = spawningPoint.chunkPosZ + 0.5F;
+					if (awakeRange >= 0 && !canCountSpawn(worldServer, spawnX, spawnY, spawnZ, awakeRange, countRange)) {
+						continue;
+					}
+
                     if (!creatureType.canSpawnHere(worldServer, countInfo, spawningPoint)) {
                         continue;
                     }
@@ -139,12 +152,6 @@ public class CustomSpawner {
 						}
 					}
 
-
-					
-					/* Spawn is Centered Version of blockSpawn such that entity is not placed in Corner */
-					float spawnX = spawningPoint.chunkPosX + 0.5F;
-					float spawnY = spawningPoint.chunkPosY;
-					float spawnZ = spawningPoint.chunkPosZ + 0.5F;
 					EntityLiving entityliving;
 					try {
 						entityliving = livingToSpawn.getConstructor(new Class[] { World.class }).newInstance(
@@ -221,6 +228,24 @@ public class CustomSpawner {
 				}
 			}
 		}
+	}
+
+	// Behavioral checks 3D distance inclusively. SpawnCounter checks horizontal distance strictly.
+	// In multiplayer the closest player in each check can be different.
+	static boolean canCountSpawn(World world, double x, double y, double z, double awakeRange, double countRange) {
+		boolean awake = false;
+		boolean counted = countRange < 0;
+		for (Object o : world.playerEntities) {
+			EntityPlayer player = (EntityPlayer) o;
+			double dx = player.posX - x, dy = player.posY - y, dz = player.posZ - z;
+			double horizontal = dx * dx + dz * dz;
+			counted |= horizontal < countRange * countRange;
+			awake |= horizontal + dy * dy <= awakeRange * awakeRange;
+			if (awake && counted) {
+				return true;
+			}
+		}
+		return false;
 	}
 
 	private static boolean isNearPlayerOrOrigin(World world, ChunkCoordinates serverSpawnPoint, int originX,
