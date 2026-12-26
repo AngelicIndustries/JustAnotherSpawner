@@ -50,7 +50,8 @@ public class CreatureType {
 	public final int iterationsPerChunk;
 	public final int iterationsPerPack;
 
-	private Optional<Serializable> compSpawnExpression = Optional.absent();
+	private final Optional<Serializable> compSpawnExpression;
+	private final transient String spawnExpressionError;
 	public final BiomeGroupRegistry biomeGroupRegistry;
 
 	public final int defaultBiomeCap;
@@ -70,6 +71,9 @@ public class CreatureType {
 		this.spawnExpression = builder.getSpawnExpression();
 		this.compSpawnExpression = !spawnExpression.trim().equals("") ? Optional.of(MVEL
 				.compileExpression(spawnExpression)) : Optional.<Serializable> absent();
+		this.spawnExpressionError = compSpawnExpression.isPresent()
+				? "Error processing spawnExpression compiled expression for " + typeID + ": " + spawnExpression
+				: null;
 		this.iterationsPerChunk = builder.getIterationsPerChunk();
 		this.iterationsPerPack = builder.getIterationsPerPack();
 	}
@@ -160,8 +164,7 @@ public class CreatureType {
 	 */
 	public boolean canSpawnAtLocation(World world, Tags tags, int xCoord, int yCoord, int zCoord) {
 		if (compSpawnExpression.isPresent()) {
-			return !MVELHelper.executeExpression(compSpawnExpression.get(), tags,
-					"Error processing spawnExpression compiled expression for " + typeID + ": " + spawnExpression);
+			return !MVELHelper.executeExpression(compSpawnExpression.get(), tags, spawnExpressionError);
 		} else {
 			if (spawnMedium == Material.water || spawnMedium == Material.lava) {
 				return world.getBlock(xCoord, yCoord, zCoord).getMaterial().isLiquid()
@@ -228,8 +231,11 @@ public class CreatureType {
 	}
 
 	public boolean canSpawnHere(World worldServer, CountInfo countInfo, ChunkPosition spawningPoint) {
-		Tags tags = new Tags(worldServer, countInfo, spawningPoint.chunkPosX, spawningPoint.chunkPosY,
-				spawningPoint.chunkPosZ);
+		// Keep the original tag coordinates across cap and medium callbacks.
+		final int tagX = spawningPoint.chunkPosX;
+		final int tagY = spawningPoint.chunkPosY;
+		final int tagZ = spawningPoint.chunkPosZ;
+
 		// Max of Type: Moved back to beggining of CustomSpawner for performance
 		final int entityTypeCap = this.maxNumberOfCreature * countInfo.eligibleChunkLocations().size() / 256;
 		int globalEntityTypeCount = countInfo.getGlobalEntityTypeCount(this.typeID);
@@ -251,11 +257,8 @@ public class CreatureType {
 			return false;
 		}
 
-		// {spawn} Tag
-		if (!this.canSpawnAtLocation(worldServer, tags, spawningPoint.chunkPosX, spawningPoint.chunkPosY,
-				spawningPoint.chunkPosZ)) {
-			return false;
-		}
-		return true;
+		Tags tags = new Tags(worldServer, countInfo, tagX, tagY, tagZ);
+		return this.canSpawnAtLocation(worldServer, tags, spawningPoint.chunkPosX, spawningPoint.chunkPosY,
+				spawningPoint.chunkPosZ);
 	}
 }
