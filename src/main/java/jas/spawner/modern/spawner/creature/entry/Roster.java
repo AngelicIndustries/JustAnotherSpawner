@@ -47,6 +47,8 @@ import com.google.gson.JsonParser;
  * <li>"depth&lt;N", "depth&gt;N", "depth=A-B": blocks of solid ground above (see TagsWorld#depthAt)</li>
  * <li>"surface": less than 6 blocks of ground above; "under": 6 or more (in a cave, not under a roof or an overhang)</li>
  * <li>"sky": the sky is visible</li>
+ * <li>"moon=full_moon,new_moon" or "moon=0,4": any listed phase</li>
+ * <li>"weather=clear,rain,thunder": any listed global weather state</li>
  * </ul>
  * Habitats and lists merge in order, later entries replace earlier ones.
  * <p>
@@ -55,6 +57,8 @@ import com.google.gson.JsonParser;
  */
 public class Roster {
 	public static final String FILE_NAME = "Roster.json";
+	private static final String[] PHASES = { "full_moon", "waning_gibbous", "last_quarter", "waning_crescent",
+			"new_moon", "waxing_crescent", "first_quarter", "waxing_gibbous" };
 	private static final Pattern ENTRY = Pattern.compile("\\s*(\\d+)(?:\\s+(\\d+)(?:-(\\d+))?)?((?:\\s+\\S+)*)\\s*");
 	private static final Pattern RANGE = Pattern.compile("(y|depth)(<|>|=)(-?\\d+)(?:-(-?\\d+))?");
 	/** Ground above that makes a place underground rather than under a roof or an overhang */
@@ -193,6 +197,8 @@ public class Roster {
 		if (token.equals("surface")) return "obj.depth() < " + UNDER_DEPTH;
 		if (token.equals("under")) return "obj.depth() >= " + UNDER_DEPTH;
 		if (token.equals("sky")) return "obj.sky()";
+		if (token.startsWith("moon=")) return alternatives(token.substring(5), true);
+		if (token.startsWith("weather=")) return alternatives(token.substring(8), false);
 		Matcher m = RANGE.matcher(token);
 		if (!m.matches()) return null;
 		String value = m.group(1).equals("y") ? "posY()" : "obj.depth()";
@@ -201,6 +207,32 @@ public class Roster {
 		if (m.group(2).equals(">")) return value + " > " + a;
 		int b = m.group(4) != null ? Integer.parseInt(m.group(4)) : a;
 		return "(" + value + " >= " + a + " && " + value + " <= " + b + ")";
+	}
+
+	// Compile validated tokens once. Never interpolate arbitrary roster text into MVEL.
+	private static String alternatives(String values, boolean moon) {
+		StringBuilder result = new StringBuilder();
+		for (String value : values.split(",", -1)) {
+			String clause = moon ? phase(value) : weather(value);
+			if (clause == null) return null;
+			if (result.length() > 0) result.append(" || ");
+			result.append(clause);
+		}
+		return "(" + result + ")";
+	}
+
+	private static String phase(String value) {
+		for (int i = 0; i < PHASES.length; i++) {
+			if (value.equals(PHASES[i]) || value.equals(Integer.toString(i))) return "time.moonPhase() == " + i;
+		}
+		return null;
+	}
+
+	private static String weather(String value) {
+		if (value.equals("clear")) return "wrld.isClearWeather()";
+		if (value.equals("rain")) return "(wrld.isRaining() && !wrld.isThundering())";
+		if (value.equals("thunder")) return "wrld.isThundering()";
+		return null;
 	}
 
 	public Map<String, String> types() {

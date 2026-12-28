@@ -129,4 +129,14 @@ public class WorldAccessor implements TagsWorld {
 	public boolean isClearWeather() {
 		return !world.isRaining();
 	}
+
+	@Override
+	public boolean isRaining() {
+		return world.isRaining();
+	}
+
+	@Override
+	public boolean isThundering() {
+		return world.isThundering();
+	}
 }

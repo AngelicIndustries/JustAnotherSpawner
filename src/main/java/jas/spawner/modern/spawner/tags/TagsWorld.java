@@ -57,4 +57,8 @@ public interface TagsWorld {
 	public long timeOfDay();
 	
 	public boolean isClearWeather();
+
+	public boolean isRaining();
+
+	public boolean isThundering();
 }

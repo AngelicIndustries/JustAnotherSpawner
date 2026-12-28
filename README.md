@@ -9,6 +9,18 @@ Adventura Arcana fork
 * CosmicDan's spawning events and IS_JAS_SPAWNED tag (off by default, in GlobalProperties).
 * Build with ./gradlew build, or VERSION=<version> ./gradlew build until there is a git tag.
 
+### Roster conditions
+
+In `config/JustAnotherSpawner/Roster.json`, a biome or habitat entry such as
+`"mobrewindmm.grottol": "12 1 y=5-48 moon=full_moon,new_moon weather=clear,rain"`
+requires every space-separated condition. Commas allow alternatives within one condition.
+
+* `moon=` takes phases 0 through 7 or their names in order, from `full_moon`, `waning_gibbous`,
+  `last_quarter`, `waning_crescent`, `new_moon`, `waxing_crescent`, `first_quarter` to `waxing_gibbous`.
+  Phase applies throughout the day as well as at night.
+* `weather=` takes `clear`, `rain` (without thunder) or `thunder`. Weather is world-wide, including underground.
+  Use `weather=rain,thunder` for any precipitation.
+
 Just Another Spawner (JAS) is a Minecraft Mod that aimed at providing an alternative entity spawning system for Minecraft.
 
 License / Legal Stuff
