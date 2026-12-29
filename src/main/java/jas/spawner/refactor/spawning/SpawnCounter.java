@@ -116,7 +116,7 @@ public class SpawnCounter implements Counter {
 	public Collection<Entity> countLoadedEntities(World world, int chunkDistance) {
 		List<Entity> entities = new ArrayList<Entity>();
 		if (chunkDistance <= 0) {
-			return world.loadedEntityList;
+			return Counter.loadedEntities(world);
 		}
 
 		for (Object object : world.loadedEntityList) {

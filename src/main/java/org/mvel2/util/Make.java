@@ -11,7 +11,7 @@ public class Make {
     }
 
     public static <K, V> Map<K, V> start() {
-      return new Map(new HashMap());
+      return new Map<>(new HashMap<>());
     }
 
     public static <K, V> Map<K, V> start(Class<? extends java.util.Map> mapImpl) {
@@ -29,13 +29,9 @@ public class Make {
       this.mapInstance = mapInstance;
     }
 
-    public Map<K, V> _(K key, V value) {
+    public Map<K, V> put(K key, V value) {
       mapInstance.put(key, value);
       return this;
-    }
-
-    public java.util.Map<K, V> _() {
-      return finish();
     }
 
     public java.util.Map<K, V> finish() {
@@ -52,10 +48,6 @@ public class Make {
       return new String(new StringBuilder());
     }
 
-    public java.lang.String _() {
-      return finish();
-    }
-
     public java.lang.String finish() {
       return stringAppender.toString();
     }
@@ -66,17 +58,17 @@ public class Make {
       this.stringAppender = stringAppender;
     }
 
-    public String _(char c) {
+    public String append(char c) {
       stringAppender.append(c);
       return this;
     }
 
-    public String _(CharSequence cs) {
+    public String append(CharSequence cs) {
       stringAppender.append(cs);
       return this;
     }
 
-    public String _(String s) {
+    public String append(String s) {
       stringAppender.append(s);
       return this;
     }
@@ -88,7 +80,7 @@ public class Make {
     }
 
     public static <V> List<V> start() {
-      return new List(new ArrayList());
+      return new List<>(new ArrayList<>());
     }
 
     public static <V> List<V> start(Class<? extends java.util.List> listImpl) {
@@ -106,13 +98,9 @@ public class Make {
       this.listInstance = listInstance;
     }
 
-    public List<V> _(V value) {
+    public List<V> add(V value) {
       listInstance.add(value);
       return this;
-    }
-
-    public java.util.List<V> _() {
-      return finish();
     }
 
     public java.util.List<V> finish() {
@@ -126,7 +114,7 @@ public class Make {
     }
 
     public static <V> Set<V> start() {
-      return new Set(new HashSet());
+      return new Set<>(new HashSet<>());
     }
 
     public static <V> Set<V> start(Class<? extends java.util.Set> listImpl) {
@@ -144,13 +132,9 @@ public class Make {
       this.listInstance = listInstance;
     }
 
-    public Set<V> _(V value) {
+    public Set<V> add(V value) {
       listInstance.add(value);
       return this;
-    }
-
-    public java.util.Set<V> _() {
-      return finish();
     }
 
     public java.util.Set<V> finish() {

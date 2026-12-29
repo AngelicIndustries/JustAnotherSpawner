@@ -7,6 +7,7 @@ import jas.spawner.modern.spawner.Tags;
 import jas.spawner.modern.spawner.CountInfo.ChunkStat;
 import jas.spawner.modern.spawner.biome.group.BiomeHelper;
 import jas.spawner.refactor.BiomeSpawnLists;
+import jas.spawner.refactor.LivingHelper;
 import jas.spawner.refactor.LivingTypeBuilder.LivingType;
 import jas.spawner.refactor.SpawnSettings.BiomeSettings;
 import jas.spawner.refactor.SpawnSettings.LivingSettings;
@@ -110,15 +111,15 @@ public class WorldSpawningLogic implements SpawnerLogic {
 						spawnlistentry = getRandomSpawnListEntryToSpawn(world, structureSpawns, biomesSpawns,
 								biomeSettings, livingType, spawningPoint.chunkPosX, spawningPoint.chunkPosY,
 								spawningPoint.chunkPosZ);
-						if (spawnlistentry == null) {
+						if (spawnlistentry == null || spawnlistentry.entityMappings.isEmpty()) {
 							break;
 						}
-						int randomElement = spawnlistentry.entityMappings.size();
-						String livingMappingToSpawn_JASName = spawnlistentry.entityMappings.get(randomElement);
-						String livingMappingToSpawn_FMLName = livingSettings.livingMappings().mappingToKey()
-								.get(livingMappingToSpawn_JASName);
-						livingToSpawn = (Class<? extends EntityLiving>) EntityList.stringToClassMapping
-								.get(livingMappingToSpawn_FMLName);
+						int randomElement = world.rand.nextInt(spawnlistentry.entityMappings.size());
+						String jasName = spawnlistentry.entityMappings.get(randomElement);
+						livingToSpawn = LivingHelper.getEntityfromJASName(jasName, livingSettings.livingMappings());
+						if (livingToSpawn == null) {
+							break;
+						}
 					}
 
 					/* Spawn is Centered Version of blockSpawn such that entity is not placed in Corner */

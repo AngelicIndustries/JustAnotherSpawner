@@ -28,6 +28,12 @@ public interface Counter {
 
 	public Collection<Entity> countLoadedEntities(World world, int chunkDistance);
 
+	// Minecraft 1.7 exposes the world's live entity list without a generic signature.
+	@SuppressWarnings("unchecked")
+	static List<Entity> loadedEntities(World world) {
+		return world.loadedEntityList;
+	}
+
 	public static final class SpawnCounter implements Counter {
 
 		public CountInfo countEntities(World world) {
@@ -77,8 +83,7 @@ public interface Counter {
 			EntityCounter creatureTypeCount = new EntityCounter();
 			EntityCounter creatureCount = new EntityCounter();
 
-			for (Object object : new ArrayList(world.loadedEntityList)) {
-				Entity entity = (Entity) object;
+			for (Entity entity : new ArrayList<>(Counter.loadedEntities(world))) {
 				EntityPlayer player = world.getClosestPlayerToEntity(entity, countChunkDistance * 16);
 				if (isPlayerClose(world, entity, countChunkDistance * 16)
 						&& (!JustAnotherSpawner.globalSettings().countOnlyAwakeMobs || BehavioralAwake.isAwake(entity))) {
@@ -125,7 +130,7 @@ public interface Counter {
 			List<Entity> entities = new ArrayList<Entity>();
 			// chunkDistance == JustAnotherSpawner.globalSettings().chunkCountDistance
 			if (chunkDistance <= 0) {
-				return world.loadedEntityList;
+				return Counter.loadedEntities(world);
 			}
 
 			for (Object object : world.loadedEntityList) {

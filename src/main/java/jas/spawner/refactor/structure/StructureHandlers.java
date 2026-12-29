@@ -17,6 +17,7 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.HashMap;
 
+import net.minecraft.entity.EntityLiving;
 import net.minecraft.world.World;
 
 import org.apache.logging.log4j.Level;
@@ -57,11 +58,15 @@ public class StructureHandlers {
 					spawnList = new ArrayList<SpawnListEntryBuilder>();
 					for (net.minecraft.world.biome.BiomeGenBase.SpawnListEntry spawnListEntry : structureHandlerBuilder.interpreter
 							.getStructureSpawnList(structureKey)) {
-						String jasName = livingSettings.livingMappings().keyToMapping().get(spawnListEntry.entityClass);
+						Class<?> entityClass = spawnListEntry.entityClass;
+						if (entityClass == null || !EntityLiving.class.isAssignableFrom(entityClass)) {
+							continue;
+						}
+						String jasName = livingSettings.livingMappings().keyToMapping().get(entityClass);
 						LivingHandler livingHandler = livingSettings.livingHandlers().getLivingHandler(jasName);
 						SpawnListEntryBuilder builder = new SpawnListEntryBuilder(LivingHelper.guessModID(jasName),
 								livingHandler != null ? livingHandler.livingHandlerID : null,
-								LivingHelper.guessVanillaLivingType(world, spawnListEntry.entityClass), "Builder().A("
+								LivingHelper.guessVanillaLivingType(world, entityClass.asSubclass(EntityLiving.class)), "Builder().A("
 										+ structureKey + ")", "Builder().A(" + jasName + ")");
 						StringBuilder sb = new StringBuilder();
 						sb.append(spawnListEntry.minGroupCount).append("+ util.rand(1 + ")
@@ -93,7 +98,7 @@ public class StructureHandlers {
 	}
 
 	public void saveToConfig(WorldProperties worldProperties, ConfigLoader configLoader) {
-		configLoader.structureHandlerLoader = new LoadedFile(new StructureHandlerLoader(
+		configLoader.structureHandlerLoader = new LoadedFile<>(new StructureHandlerLoader(
 				worldProperties.getFolderConfiguration().sortCreatureByBiome, structureHandlers));
 	}
 }

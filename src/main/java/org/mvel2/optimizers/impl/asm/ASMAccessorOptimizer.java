@@ -726,7 +726,7 @@ public class ASMAccessorOptimizer extends AbstractOptimizer implements AccessorO
         for (int i = 0; i < compiledInputs.size(); i++) {
           parms[i] = ExecutableStatement.class;
         }
-        o = cls.getConstructor(parms).newInstance(compiledInputs.toArray(new ExecutableStatement[compiledInputs.size()]));
+        o = cls.getConstructor(parms).newInstance(compiledInputs.toArray());
       }
 
       if (propNull) cls.getField("nullPropertyHandler").set(o, getNullPropertyHandler());

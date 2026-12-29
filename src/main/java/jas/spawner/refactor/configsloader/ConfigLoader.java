@@ -56,11 +56,11 @@ public class ConfigLoader {
 				new DespawnRulesLoader.Serializer() };
 		Gson gson = GsonHelper.createGson(true, types, serializers);
 
-		this.livingTypeLoader = new LoadedFile(GsonHelper.readOrCreateFromGson(
+		this.livingTypeLoader = new LoadedFile<>(GsonHelper.readOrCreateFromGson(
 				FileUtilities.createReader(new File(settingDirectory, "CreatureType.cfg"), false),
 				LivingTypeLoader.class, gson));
 
-		this.livingGroupLoader = new LoadedFile(GsonHelper.readOrCreateFromGson(
+		this.livingGroupLoader = new LoadedFile<>(GsonHelper.readOrCreateFromGson(
 				FileUtilities.createReader(new File(settingDirectory, "LivingGroups.cfg"), false),
 				LivingSettingsLoader.class, gson));
 
@@ -70,10 +70,10 @@ public class ConfigLoader {
 		for (File file : filesLH) {
 			livingHandlerLoaders.put(
 					file.getName(),
-					new LoadedFile(GsonHelper.readOrCreateFromGson(FileUtilities.createReader(file, false),
+					new LoadedFile<>(GsonHelper.readOrCreateFromGson(FileUtilities.createReader(file, false),
 							LivingHandlerLoader.class, gson)));
 		}
-		this.biomeGroupLoader = new LoadedFile(GsonHelper.readOrCreateFromGson(
+		this.biomeGroupLoader = new LoadedFile<>(GsonHelper.readOrCreateFromGson(
 				FileUtilities.createReader(new File(settingDirectory, "/" + "BiomeGroups.cfg"), false),
 				BiomeSettingsLoader.class, gson));
 
@@ -83,7 +83,7 @@ public class ConfigLoader {
 		for (File file : filesSLE) {
 			biomeSpawnListLoaders.put(
 					file.getName(),
-					new LoadedFile(GsonHelper.readOrCreateFromGson(FileUtilities.createReader(file, false),
+					new LoadedFile<>(GsonHelper.readOrCreateFromGson(FileUtilities.createReader(file, false),
 							BiomeSpawnListLoader.class, gson)));
 		}
 

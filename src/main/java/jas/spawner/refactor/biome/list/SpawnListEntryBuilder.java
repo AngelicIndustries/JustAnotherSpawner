@@ -244,7 +244,7 @@ public class SpawnListEntryBuilder {
 		return livingTypeIDs;
 	}
 
-	public SpawnListEntryBuilder setLivingTypeIDs(HashSet livingTypeIDs) {
+	public SpawnListEntryBuilder setLivingTypeIDs(HashSet<String> livingTypeIDs) {
 		if (livingTypeIDs == null) {
 			this.livingTypeIDs = new HashSet<String>();
 		} else {

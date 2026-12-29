@@ -27,8 +27,8 @@ public class StructureInterpreterOverworldStructures implements StructureInterpr
 	public static final String STRONGHOLD_KEY = "Stronghold";
 	public static final String MINESHAFT_KEY = "Mineshaft";
 
-	private WeakReference<MapGenStructure> strongholdRef = new WeakReference(null);
-	private WeakReference<MapGenStructure> mineshaftRef = new WeakReference(null);
+	private WeakReference<MapGenStructure> strongholdRef = new WeakReference<>(null);
+	private WeakReference<MapGenStructure> mineshaftRef = new WeakReference<>(null);
 
 	@Override
 	public Collection<String> getStructureKeys() {
@@ -74,14 +74,14 @@ public class StructureInterpreterOverworldStructures implements StructureInterpr
 	private MapGenStructure refreshStronghold(ChunkProviderGenerate chunkProviderGenerate) {
 		MapGenStructure structure = getStructure(chunkProviderGenerate, MapGenStronghold.class, "strongholdGenerator",
 				"field_73225_u");
-		strongholdRef = new WeakReference(structure);
+		strongholdRef = new WeakReference<>(structure);
 		return structure;
 	}
 
 	private MapGenStructure refreshMineshaft(ChunkProviderGenerate chunkProviderGenerate) {
 		MapGenStructure structure = getStructure(chunkProviderGenerate, MapGenMineshaft.class, "mineshaftGenerator",
 				"field_73223_w");
-		mineshaftRef = new WeakReference(structure);
+		mineshaftRef = new WeakReference<>(structure);
 		return structure;
 	}
 
@@ -142,8 +142,8 @@ public class StructureInterpreterOverworldStructures implements StructureInterpr
 	/** Overworld is unloaded, reset references */
 	public void worldLoad(WorldEvent.Unload event) {
 		if (event.world.provider.dimensionId == 0) {
-			strongholdRef = new WeakReference(null);
-			mineshaftRef = new WeakReference(null);
+			strongholdRef = new WeakReference<>(null);
+			mineshaftRef = new WeakReference<>(null);
 		}
 	}
 }

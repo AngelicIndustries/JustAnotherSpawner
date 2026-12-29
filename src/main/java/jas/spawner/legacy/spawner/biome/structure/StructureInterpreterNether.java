@@ -64,7 +64,7 @@ public class StructureInterpreterNether implements StructureInterpreter {
 				genNetherBridge = ReflectionHelper.getFieldFromReflection("genNetherBridge", chunkProviderHell,
 						MapGenNetherBridge.class);
 			}
-			structureRefs.put(world.provider.dimensionId, new WeakReference(genNetherBridge));
+			structureRefs.put(world.provider.dimensionId, new WeakReference<>(genNetherBridge));
 		}
 
 		if (genNetherBridge != null && genNetherBridge.hasStructureAt(xCoord, yCoord, zCoord)) {
@@ -76,7 +76,7 @@ public class StructureInterpreterNether implements StructureInterpreter {
 	private WeakReference<MapGenStructure> getOrDefault(int dimensionID) {
 		WeakReference<MapGenStructure> ref = structureRefs.get(dimensionID);
 		if (ref == null) {
-			ref = new WeakReference(null);
+			ref = new WeakReference<>(null);
 			structureRefs.put(dimensionID, ref);
 		}
 		return ref;

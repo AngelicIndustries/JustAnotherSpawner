@@ -41,7 +41,7 @@ public class SpawnerTicker {
 
 	public SpawnerTicker(BiomeBlacklist blacklist) {
 		this.blacklist = blacklist;
-		this.spawners = new EnumMap(SPAWNER.class);
+		this.spawners = new EnumMap<>(SPAWNER.class);
 		for (SPAWNER spawner : SPAWNER.values()) {
 			switch (spawner) {
 			case CHUNK:
@@ -70,7 +70,7 @@ public class SpawnerTicker {
 		List<SpawnProcess> currentlyActive = activeSpawnProcesses.get(dimension, activeSpawn.livingType());
 		if (currentlyActive == null || currentlyActive.isEmpty()
 				|| currentlyActive.get(0).priority() < activeSpawn.priority()) {
-			List<SpawnProcess> newList = new ArrayList();
+			List<SpawnProcess> newList = new ArrayList<>();
 			newList.add(activeSpawn);
 			activeSpawnProcesses.put(dimension, activeSpawn.livingType(), newList);
 		} else if (currentlyActive.get(0).priority() == activeSpawn.priority()) {

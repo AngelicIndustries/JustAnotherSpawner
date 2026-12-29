@@ -69,7 +69,7 @@ public class LivingGroupBuilder implements MutableContentGroup<List<String>> {
 	 * 
 	 * Requires Previous processed Attribtues and Entity Mappings
 	 */
-	public LivingGroup build(Mappings mappings, Groups<ListContentGroup> attributes) {
+	public LivingGroup build(Mappings mappings, Groups<? extends ListContentGroup> attributes) {
 		ListContentGroup.Parser.parseGroupContents(this, mappings, attributes);
 		return new LivingGroup(this);
 	}

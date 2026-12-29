@@ -30,6 +30,7 @@ public interface ListContentGroup extends ContentGroup<List<String>> {
 		 * @param mappings: Base Unit of composition for a group
 		 * @param keyToMap Prefix key To corresponding groups i.e. A| -> LivingAttributes
 		 */
+		@SafeVarargs
 		public static void parseGroupContents(MutableContentGroup<List<String>> mutableGroup, Mappings mappings,
 				Groups<? extends ContentGroup<List<String>>>... maps) {
 			/* Evaluate contents and fill in jasNames */
@@ -77,7 +78,7 @@ public interface ListContentGroup extends ContentGroup<List<String>> {
 	// TODO: This could (should?) be more generic? i.e. interace Sortable
 	public static class Sorter {
 
-		public static <T extends ListContentGroup> List<T> getSortedGroups(Groups<T> groups) {
+		public static <T extends ContentGroup<List<String>>> List<T> getSortedGroups(Groups<T> groups) {
 			/* Evaluate each group, ensuring entries are valid mappings or Groups and */
 			DirectedGraph<T> groupGraph = new DirectedGraph<T>();
 			for (T livingGroup : groups.iDToGroup().values()) {

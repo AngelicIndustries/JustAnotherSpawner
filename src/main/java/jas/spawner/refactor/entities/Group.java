@@ -54,7 +54,7 @@ public interface Group {
 			public ResultsBuilder builder();
 		}
 
-		public static class LocationContext<L extends Group> extends ContextBase {
+		public static class LocationContext extends ContextBase {
 			private ArrayListMultimap<String, Integer> pckgNameToBiomeID;
 			protected Mappings<String, String> mappings;
 
@@ -62,15 +62,15 @@ public interface Group {
 				this(mappings, null, null);
 			}
 
-			public LocationContext(BiomeMappings mappings, Groups dGroups) {
+			public LocationContext(BiomeMappings mappings, Groups<?> dGroups) {
 				this(mappings, dGroups, null, null);
 			}
 
-			public LocationContext(BiomeMappings mappings, Groups dGroups, Groups aGroups) {
+			public LocationContext(BiomeMappings mappings, Groups<?> dGroups, Groups<?> aGroups) {
 				this(mappings, dGroups, aGroups, null);
 			}
 
-			public LocationContext(BiomeMappings mappings, Groups dGroups, Groups aGroups, Groups gGroups) {
+			public LocationContext(BiomeMappings mappings, Groups<?> dGroups, Groups<?> aGroups, Groups<?> gGroups) {
 				super(dGroups, aGroups, gGroups);
 				this.mappings = mappings;
 				pckgNameToBiomeID = ArrayListMultimap.create();
@@ -94,15 +94,15 @@ public interface Group {
 				this(mappings, null, null);
 			}
 
-			public LivingContext(LivingMappings mappings, Groups dGroups) {
+			public LivingContext(LivingMappings mappings, Groups<?> dGroups) {
 				this(mappings, dGroups, null, null);
 			}
 
-			public LivingContext(LivingMappings mappings, Groups dGroups, Groups aGroups) {
+			public LivingContext(LivingMappings mappings, Groups<?> dGroups, Groups<?> aGroups) {
 				this(mappings, dGroups, aGroups, null);
 			}
 
-			public LivingContext(LivingMappings mappings, Groups dGroups, Groups aGroups, Groups gGroups) {
+			public LivingContext(LivingMappings mappings, Groups<?> dGroups, Groups<?> aGroups, Groups<?> gGroups) {
 				super(dGroups, aGroups, gGroups);
 				this.mappings = mappings;
 			}
@@ -117,23 +117,23 @@ public interface Group {
 				this(null, null, null);
 			}
 
-			public ContextBase(Groups dGroups) {
+			public ContextBase(Groups<?> dGroups) {
 				this(dGroups, null, null);
 			}
 
-			public ContextBase(Groups dGroups, Groups aGroups) {
+			public ContextBase(Groups<?> dGroups, Groups<?> aGroups) {
 				this(dGroups, aGroups, null);
 			}
 
-			public ContextBase(Groups dGroups, Groups aGroups, Groups gGroups) {
+			public ContextBase(Groups<?> dGroups, Groups<?> aGroups, Groups<?> gGroups) {
 				A = aGroups != null ? convert(aGroups) : new HashMap<String, Collection<String>>();
 				G = gGroups != null ? convert(gGroups) : new HashMap<String, Collection<String>>();
 				D = dGroups != null ? convert(dGroups) : new HashMap<String, Collection<String>>();
 			}
 
-			private HashMap<String, Collection<String>> convert(Groups<Group> group) {
+			private HashMap<String, Collection<String>> convert(Groups<?> group) {
 				HashMap<String, Collection<String>> map = new HashMap<String, Collection<String>>();
-				for (Entry<String, Group> entry : group.iDToGroup().entrySet()) {
+				for (Entry<String, ? extends Group> entry : group.iDToGroup().entrySet()) {
 					map.put(entry.getKey(), entry.getValue().results());
 				}
 				return map;

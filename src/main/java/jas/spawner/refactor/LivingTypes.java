@@ -98,6 +98,6 @@ public class LivingTypes {
 	}
 
 	public void saveToConfig(ConfigLoader loader) {
-		loader.livingTypeLoader = new LoadedFile(new LivingTypeLoader(this));
+		loader.livingTypeLoader = new LoadedFile<>(new LivingTypeLoader(this));
 	}
 }

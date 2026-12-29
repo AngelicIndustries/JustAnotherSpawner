@@ -50,7 +50,7 @@ public class DespawnRules implements ReversibleGroups<DespawnRule> {
 		}
 
 		/* PROCESS BUILDERS */
-		ImmutableMapGroupsBuilder<DespawnRule> iDToAttributeBuilder = new ImmutableMapGroupsBuilder("D|");
+		ImmutableMapGroupsBuilder<DespawnRule> iDToAttributeBuilder = new ImmutableMapGroupsBuilder<>("D|");
 		HashMultimap<String, String> reverseMapping = HashMultimap.create();
 		for (DespawnRuleBuilder livingGroup : despawnBuilders.iDToGroup().values()) {
 			DespawnRule group = livingGroup.build(livingSettings.livingMappings(), livingSettings.livingAttributes(),

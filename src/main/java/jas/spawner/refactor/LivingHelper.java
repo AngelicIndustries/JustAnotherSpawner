@@ -42,7 +42,8 @@ public class LivingHelper {
 	}
 
 	public static Class<? extends EntityLiving> getEntityfromFMLName(String fmlName) {
-		return (Class<? extends EntityLiving>) EntityList.stringToClassMapping.get(fmlName);
+		Class<?> type = (Class<?>) EntityList.stringToClassMapping.get(fmlName);
+		return type != null && EntityLiving.class.isAssignableFrom(type) ? type.asSubclass(EntityLiving.class) : null;
 	}
 
 	public static Class<? extends EntityLiving> getEntityfromJASName(String jasName, LivingMappings mappings) {

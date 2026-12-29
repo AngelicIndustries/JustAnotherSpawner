@@ -20,7 +20,10 @@ public class MVELExpression<T> {
 
 	public T evaluate(Object contextObject, String... errorMessage) {
 		try {
-			return (T) MVEL.executeExpression(compiled, contextObject);
+			// MVEL returns Object and the expression carries no runtime type token for T.
+			@SuppressWarnings("unchecked")
+			T result = (T) MVEL.executeExpression(compiled.get(), contextObject);
+			return result;
 		} catch (RuntimeException e) {
 			for (String error : errorMessage) {
 				JASLog.log().severe(error);
@@ -34,17 +37,7 @@ public class MVELExpression<T> {
 	}
 
 	public static <T> Optional<T> execute(MVELExpression<T> expression, Object contextObject, String... errorMessage) {
-		if (expression.isPresent()) {
-			try {
-				Object value = MVEL.executeExpression(expression.compiled.get(), contextObject);
-				return value != null ? Optional.of((T) value) : Optional.<T> absent();
-			} catch (RuntimeException e) {
-				for (String error : errorMessage) {
-					JASLog.log().severe(error);
-				}
-				throw e;
-			}
-		}
-		return Optional.<T> absent();
+		if (!expression.isPresent()) return Optional.absent();
+		return Optional.fromNullable(expression.evaluate(contextObject, errorMessage));
 	}
 }

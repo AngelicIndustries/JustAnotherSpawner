@@ -147,7 +147,7 @@ public class SpawnerHelper {
 			public Collection<Entity> countLoadedEntities(World world, int chunkDistance) {
 				List<Entity> entities = new ArrayList<Entity>();
 				if (chunkDistance <= 0) {
-					return world.loadedEntityList;
+					return jas.spawner.modern.spawner.Counter.loadedEntities(world);
 				}
 
 				for (Object object : world.loadedEntityList) {
@@ -350,15 +350,15 @@ public class SpawnerHelper {
 						spawnlistentry = getRandomSpawnListEntryToSpawn(world, structureSpawns, biomesSpawns,
 								biomeSettings, livingType, spawningPoint.chunkPosX, spawningPoint.chunkPosY,
 								spawningPoint.chunkPosZ);
-						if (spawnlistentry == null) {
+						if (spawnlistentry == null || spawnlistentry.entityMappings.isEmpty()) {
 							break;
 						}
-						int randomElement = spawnlistentry.entityMappings.size();
-						String livingMappingToSpawn_JASName = spawnlistentry.entityMappings.get(randomElement);
-						String livingMappingToSpawn_FMLName = livingSettings.livingMappings().mappingToKey()
-								.get(livingMappingToSpawn_JASName);
-						livingToSpawn = (Class<? extends EntityLiving>) EntityList.stringToClassMapping
-								.get(livingMappingToSpawn_FMLName);
+						int randomElement = world.rand.nextInt(spawnlistentry.entityMappings.size());
+						String jasName = spawnlistentry.entityMappings.get(randomElement);
+						livingToSpawn = LivingHelper.getEntityfromJASName(jasName, livingSettings.livingMappings());
+						if (livingToSpawn == null) {
+							break;
+						}
 					}
 
 					// LivingCap > TODO Ensure this can be accomplished via the CanSpawnExpression

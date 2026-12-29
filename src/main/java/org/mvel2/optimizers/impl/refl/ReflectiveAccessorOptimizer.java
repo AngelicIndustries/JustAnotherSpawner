@@ -1301,10 +1301,9 @@ public class ReflectiveAccessorOptimizer extends AbstractOptimizer implements Ac
       AccessorNode ca = new ConstructorAccessor(cns, null);
 
       if (cnsRes.length > 1) {
-        //noinspection NullArgumentToVariableArgMethod
         ReflectiveAccessorOptimizer compiledOptimizer
             = new ReflectiveAccessorOptimizer(getCurrentThreadParserContext(),
-            cnsRes[1].toCharArray(), 0, cnsRes[1].length(), cns.newInstance(null), ctx, vars);
+            cnsRes[1].toCharArray(), 0, cnsRes[1].length(), cns.newInstance(), ctx, vars);
         compiledOptimizer.setRootNode(ca);
         compiledOptimizer.compileGetChain();
         ca = compiledOptimizer.getRootNode();

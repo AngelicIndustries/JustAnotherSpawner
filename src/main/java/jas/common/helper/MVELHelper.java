@@ -13,7 +13,7 @@ public class MVELHelper {
 	public static <T> T typedExecuteExpression(Class<T> typeClass, Object compiledExpression, Object contextObject,
 			String... errorMessage) {
 		try {
-			return (T) MVEL.executeExpression(compiledExpression, contextObject);
+			return typeClass.cast(MVEL.executeExpression(compiledExpression, contextObject));
 		} catch (RuntimeException e) {
 			for (String error : errorMessage) {
 				JASLog.log().severe(error);

@@ -11,7 +11,7 @@ import java.util.TreeMap;
 
 import com.google.common.collect.ImmutableMap;
 
-public class LivingAttributes implements Groups {
+public class LivingAttributes implements Groups<LivingGroup> {
 	private ImmutableMap<String, LivingGroup> iDToAttribute;
 
 	@Override
@@ -45,7 +45,7 @@ public class LivingAttributes implements Groups {
 		}
 
 		List<LivingGroupBuilder> sortedAttributes = ListContentGroup.Sorter.getSortedGroups(attributeGroups);
-		ImmutableMapGroupsBuilder<LivingGroup> iDToAttributeBuilder = new ImmutableMapGroupsBuilder("A|");
+		ImmutableMapGroupsBuilder<LivingGroup> iDToAttributeBuilder = new ImmutableMapGroupsBuilder<>("A|");
 		for (LivingGroupBuilder livingGroup : sortedAttributes) {
 			LivingGroup group = livingGroup.build(mappings, iDToAttributeBuilder);
 			iDToAttributeBuilder.addGroup(group);

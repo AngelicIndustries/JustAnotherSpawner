@@ -96,7 +96,7 @@ public class LivingHandlers implements ReversibleGroups<LivingHandler> {
 		for (LivingGroup attribute : attributes.iDToGroup().values()) {
 			livGrpBuilders.add(new LivingGroupBuilder(attribute));
 		}
-		loader.livingGroupLoader = new LoadedFile(new LivingSettingsLoader(mappings.keyToMapping(), livGrpBuilders));
+		loader.livingGroupLoader = new LoadedFile<>(new LivingSettingsLoader(mappings.keyToMapping(), livGrpBuilders));
 
 		Map<String, Collection<LivingHandlerBuilder>> fileNameToLivingHandlers = new HashMap<String, Collection<LivingHandlerBuilder>>();
 		for (LivingHandler handler : livingHandlers.values()) {

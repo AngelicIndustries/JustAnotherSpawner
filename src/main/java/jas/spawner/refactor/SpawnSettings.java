@@ -61,7 +61,7 @@ public class SpawnSettings {
 			for (BiomeGroup biomeGroup : this.biomeGroups.iDToGroup().values()) {
 				biomeGroupBuilders.add(new BiomeGroupBuilder(biomeGroup));
 			}
-			loader.biomeGroupLoader = new LoadedFile(new BiomeSettingsLoader(biomeMappings.keyToMapping(),
+			loader.biomeGroupLoader = new LoadedFile<>(new BiomeSettingsLoader(biomeMappings.keyToMapping(),
 					attributeGroupsBuilders, biomeGroupBuilders));
 		}
 
@@ -98,7 +98,7 @@ public class SpawnSettings {
 			for (LivingGroup livingGroup : livingAttributes.iDToGroup().values()) {
 				livingGroupBuilders.add(new LivingGroupBuilder(livingGroup));
 			}
-			loader.livingGroupLoader = new LoadedFile(new LivingSettingsLoader(livingMappings.keyToMapping(),
+			loader.livingGroupLoader = new LoadedFile<>(new LivingSettingsLoader(livingMappings.keyToMapping(),
 					livingGroupBuilders));
 			livingHandlers.saveToConfig(worldProperties, loader, livingMappings, livingAttributes);
 		}

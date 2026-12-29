@@ -57,7 +57,7 @@ public class StructureInterpreterSwamp implements StructureInterpreter {
 				mapGenScatteredFeature = ReflectionHelper.getFieldFromReflection("scatteredFeatureGenerator",
 						chunkProviderGenerate, MapGenScatteredFeature.class);
 			}
-			structureRefs.put(world.provider.dimensionId, new WeakReference(mapGenScatteredFeature));
+			structureRefs.put(world.provider.dimensionId, new WeakReference<>(mapGenScatteredFeature));
 		}
 
 		if (mapGenScatteredFeature != null && mapGenScatteredFeature.hasStructureAt(xCoord, yCoord, zCoord)) {
@@ -69,7 +69,7 @@ public class StructureInterpreterSwamp implements StructureInterpreter {
 	private WeakReference<MapGenStructure> getOrDefault(int dimensionID) {
 		WeakReference<MapGenStructure> ref = structureRefs.get(dimensionID);
 		if (ref == null) {
-			ref = new WeakReference(null);
+			ref = new WeakReference<>(null);
 			structureRefs.put(dimensionID, ref);
 		}
 		return ref;

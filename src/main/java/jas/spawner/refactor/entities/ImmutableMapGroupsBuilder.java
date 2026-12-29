@@ -7,7 +7,7 @@ import java.util.Map;
 
 import com.google.common.collect.ImmutableMap;
 
-public class ImmutableMapGroupsBuilder<T extends Group> implements Groups {
+public class ImmutableMapGroupsBuilder<T extends Group> implements Groups<T> {
 	private HashMap<String, T> iDToGroup = new HashMap<String, T>();
 	private String key;
 
